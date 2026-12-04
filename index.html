@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Math & Algebra App</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg-dark: #0f172a;
+      --card-bg: rgba(255, 255, 255, 0.97);
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --success: #16a34a;
+      --error: #dc2626;
+      --warning: #d97706;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.3) 0%, transparent 45%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      padding: 20px;
+      color: var(--text-main);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 28px 32px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.6rem;
+      margin-bottom: 18px;
+      color: var(--primary);
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      margin-bottom: 14px;
+      color: var(--text-main);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-logout {
+      background: #ef4444;
+      margin-top: 18px;
+      padding: 10px;
+      font-size: 0.92rem;
+    }
+
+    .btn-logout:hover {
+      background: #dc2626;
+    }
+
+    .toggle-text {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .toggle-text a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .toggle-text a:hover {
+      text-decoration: underline;
+    }
+
+    /* Header Stats Bar */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .score-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .streak-badge {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .timer-badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      min-width: 54px;
+      text-align: center;
+    }
+
+    .timer-badge.urgent {
+      background: #fee2e2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    /* Timer Progress Bar */
+    .timer-track {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: #0ea5e9;
+      transition: width 0.25s linear, background-color 0.25s;
+    }
+
+    .timer-fill.urgent {
+      background: #ef4444;
+    }
+
+    /* Problem Card */
+    .problem-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px 18px;
+      margin: 14px 0;
+      text-align: center;
+    }
+
+    .topic-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: #e0e7ff;
+      color: var(--primary);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 1.42rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 8px 0;
+      word-break: break-word;
+    }
+
+    .format-hint {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-align: center;
+      font-size: 0.94rem;
+    }
+
+    .feedback.correct {
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    .feedback.incorrect {
+      background: #fee2e2;
+      color: var(--error);
+    }
+
+    .auth-msg {
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: var(--error);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* Leaderboard Section */
+    .leaderboard-box {
+      margin-top: 22px;
+      border-top: 1.5px solid #e2e8f0;
+      padding-top: 16px;
+    }
+
+    .leaderboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .leaderboard-header h3 {
+      font-size: 1.02rem;
+      color: var(--text-main);
+    }
+
+    .leaderboard-list {
+      list-style: none;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .leaderboard-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .leaderboard-item:last-child {
+      border-bottom: none;
+    }
+
+    .leaderboard-item.current-user {
+      background: #eef2ff;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .rank-label {
+      display: inline-block;
+      width: 28px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Student Math &amp; Algebra App</h1>
+
+    <!-- LOGIN VIEW -->
+    <div id="loginView">
+      <h2>Student Login</h2>
+      <div id="loginError" class="auth-msg hidden"></div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="Enter your username" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" required />
+        </div>
+        <button type="submit">Login</button>
+      </form>
+      <p class="toggle-text">
+        Don't have an account? <a id="showRegister">Register</a>
+      </p>
+    </div>
+
+    <!-- REGISTER VIEW -->
+    <div id="registerView" class="hidden">
+      <h2>Create Account</h2>
+      <div id="registerError" class="auth-msg hidden"></div>
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="regUsername">Choose Username</label>
+          <input type="text" id="regUsername" placeholder="e.g., Alex" required />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Choose Password</label>
+          <input type="password" id="regPassword" placeholder="Create a password" required />
+        </div>
+        <button type="submit">Register</button>
+      </form>
+      <p class="toggle-text">
+        Already have an account? <a id="showLogin">Login</a>
+      </p>
+    </div>
+
+    <!-- PRACTICE APP VIEW -->
+    <div id="appView" class="hidden">
+      <div class="header-bar">
+        <span id="welcomeText">Hi, Student!</span>
+        <div class="badges">
+          <span id="timerBadge" class="badge timer-badge">30s</span>
+          <span class="badge streak-badge">Streak: <span id="streakDisplay" >0</span></span>
+          <span class="badge score-badge">Score: <span id="scoreDisplay">0</span></span>
+        </div>
+      </div>
+
+      <div class="timer-track">
+        <div id="timerFill" class="timer-fill"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="topicSelect">Topic:</label>
+        <select id="topicSelect">
+          <option value="mixed" selected>Mixed (All Modes)</option>
+          <optgroup label="Core Operations">
+            <option value="arithmetic">Basic Arithmetic (+, -, ×, ÷)</option>
+            <option value="powers">Powers &amp; Square Roots</option>
+            <option value="algebra">Algebra (Solve for x)</option>
+          </optgroup>
+          <optgroup label="Number &amp; Arithmetic">
+            <option value="percentages">Percentages</option>
+            <option value="fractions">Fractions (Add &amp; Simplify)</option>
+            <option value="pemdas">Order of Operations (PEMDAS)</option>
+            <option value="modulo">Modulo (Remainder)</option>
+            <option value="absolute">Absolute Value</option>
+          </optgroup>
+          <optgroup label="Intermediate Math">
+            <option value="factorials">Factorials (n!)</option>
+            <option value="cuberoot">Cube Roots (∛)</option>
+            <option value="logarithms">Logarithms</option>
+            <option value="gcdlcm">GCD &amp; LCM</option>
+          </optgroup>
+          <!--<optgroup label="Advanced Algebra">-->
+            <!--<option value="quadratics">Quadratic Equations</option>-->
+            <!--<option value="inequalities">Linear Inequalities</option>-->
+            <!--<option value="systems">Systems of Equations</option>-->
+            <!--<option value="polynomials">Polynomial Expansion</option>-->
+          <!--</optgroup>-->
+          <optgroup label="Geometry &amp; Trigonometry">
+            <option value="geometry">Area &amp; Perimeter</option>
+            <option value="pythagorean">Pythagorean Theorem</option>
+            <!--<option value="trigonometry">Trigonometry (sin, cos, tan)</option>-->
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="problem-card">
+        <div id="problemCategory" class="topic-tag">Algebra</div>
+        <div id="questionText" class="question-text">2x + 4 = 10</div>
+        <div id="formatHint" class="format-hint"></div>
+      </div>
+
+      <form id="answerForm">
+        <div class="form-group">
+          <input
+            type="text"
+            id="answerInput"
+            placeholder="Type your answer within 30s..."
+            autocomplete="off"
+            required
+          />
+        </div>
+        <button type="submit" id="submitBtn">Submit Answer</button>
+        <button type="button" id="skipBtn" class="btn-secondary">Skip Question (-1 pt)</button>
+      </form>
+
+      <div id="feedbackBox" class="feedback hidden"></div>
+
+      <div class="leaderboard-box" hidden>
+        <div class="leaderboard-header">
+          <h3>Top Students Leaderboard</h3>
+        </div>
+        <ul id="leaderboardList" class="leaderboard-list"></ul>
+      </div>
+
+      <button type="button" id="logoutBtn" class="btn-logout">Logout</button>
+    </div>
+  </div>
+
+  <script>
+    // --- Math Helper Utilities ---
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const gcd = (a, b) => (b === 0 ? Math.abs(a) : gcd(b, a % b));
+    const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
+
+    // --- 19 Problem Generators ---
+    const generators = {
+      arithmetic() {
+        const ops = ['+', '-', '×', '÷'];
+        const op = ops[randInt(0, 3)];
+        let a, b, ans;
+        if (op === '+') {
+          a = randInt(5, 50);
+          b = randInt(5, 50);
+          ans = a + b;
+        } else if (op === '-') {
+          a = randInt(15, 60);
+          b = randInt(1, a);
+          ans = a - b;
+        } else if (op === '×') {
+          a = randInt(2, 15);
+          b = randInt(2, 12);
+          ans = a * b;
+        } else {
+          b = randInt(2, 12);
+          ans = randInt(2, 15);
+          a = b * ans;
+        }
+        return {
+          label: 'Basic Arithmetic',
+          question: `${a} ${op} ${b} = ?`,
+          answer: ans,
+          hint: 'Enter a whole number'
+        };
+      },
+
+      powers() {
+        if (Math.random() > 0.5) {
+          const base = randInt(2, 12);
+          const exp = base <= 5 ? randInt(2, 3) : 2;
+          return {
+            label: 'Powers & Roots',
+            question: `${base}^${exp} = ?`,
+            answer: base ** exp,
+            hint: 'Enter a whole number'
+          };
+        } else {
+          const root = randInt(2, 15);
+          return {
+            label: 'Powers & Roots',
+            question: `√${root * root} = ?`,
+            answer: root,
+            hint: 'Enter the positive square root'
+          };
+        }
+      },
+
+      algebra() {
+        const a = randInt(2, 9);
+        const x = randInt(1, 12);
+        const b = randInt(1, 20);
+        const c = a * x + b;
+        return {
+          label: 'Algebra (Solve for x)',
+          question: `${a}x + ${b} = ${c}`,
+          answer: x,
+          hint: 'Enter the value of x'
+        };
+      },
+
+      percentages() {
+        const pct = [10, 15, 20, 25, 30, 40, 50, 75][randInt(0, 7)];
+        const base = randInt(2, 20) * 10;
+        return {
+          label: 'Percentages',
+          question: `What is ${pct}% of ${base}?`,
+          answer: (pct / 100) * base,
+          hint: 'Enter a number'
+        };
+      },
+
+      fractions() {
+        const den = randInt(3, 12);
+        const num1 = randInt(1, den - 1);
+        const num2 = randInt(1, den - 1);
+        const sumNum = num1 + num2;
+        const div = gcd(sumNum, den);
+        const sNum = sumNum / div;
+        const sDen = den / div;
+        return {
+          label: 'Fractions',
+          question: `Simplify: ${num1}/${den} + ${num2}/${den}`,
+          answer: sDen === 1 ? `${sNum}` : `${sNum}/${sDen}`,
+          hint: 'Format: a/b (or whole number if denominator is 1)'
+        };
+      },
+
+      pemdas() {
+        const a = randInt(2, 12);
+        const b = randInt(2, 8);
+        const c = randInt(3, 9);
+        const d = randInt(1, c - 1);
+        return {
+          label: 'Order of Operations',
+          question: `Evaluate: ${a} + ${b} × (${c} - ${d})`,
+          answer: a + b * (c - d),
+          hint: 'Remember parentheses and multiplication first'
+        };
+      },
+
+      modulo() {
+        const divisor = randInt(3, 12);
+        const dividend = randInt(15, 100);
+        return {
+          label: 'Modulo (Remainder)',
+          question: `${dividend} mod ${divisor} = ?`,
+          answer: dividend % divisor,
+          hint: 'Enter the remainder after division'
+        };
+      },
+
+      absolute() {
+        const a = randInt(-25, -3);
+        const b = randInt(1, 18);
+        return {
+          label: 'Absolute Value',
+          question: `|${a} + ${b}| = ?`,
+          answer: Math.abs(a + b),
+          hint: 'Distance from zero (always non-negative)'
+        };
+      },
+
+      factorials() {
+        const n = randInt(3, 7);
+        let fact = 1;
+        for (let i = 2; i <= n; i++) fact *= i;
+        return {
+          label: 'Factorials',
+          question: `${n}! = ?`,
+          answer: fact,
+          hint: `Multiply all whole numbers from 1 to ${n}`
+        };
+      },
+
+      cuberoot() {
+        const root = randInt(2, 10);
+        return {
+          label: 'Cube Roots',
+          question: `∛${root ** 3} = ?`,
+          answer: root,
+          hint: 'Enter a whole number'
+        };
+      },
+
+      logarithms() {
+        const base = [2, 3, 5, 10][randInt(0, 3)];
+        const exp = randInt(1, 4);
+        return {
+          label: 'Logarithms',
+          question: `log_${base}(${base ** exp}) = ?`,
+          answer: exp,
+          hint: `What power of ${base} gives ${base ** exp}?`
+        };
+      },
+
+      gcdlcm() {
+        const a = randInt(4, 24);
+        const b = randInt(4, 24);
+        if (Math.random() > 0.5) {
+          return {
+            label: 'Least Common Multiple',
+            question: `LCM(${a}, ${b}) = ?`,
+            answer: lcm(a, b),
+            hint: 'Smallest positive multiple shared by both numbers'
+          };
+        } else {
+          return {
+            label: 'Greatest Common Divisor',
+            question: `GCD(${a}, ${b}) = ?`,
+            answer: gcd(a, b),
+            hint: 'Largest factor shared by both numbers'
+          };
+        }
+      },
+
+      quadratics() {
+        const r1 = randInt(1, 8);
+        const r2 = randInt(1, 8);
+        const b = -(r1 + r2);
+        const c = r1 * r2;
+        const smaller = Math.min(r1, r2);
+        return {
+          label: 'Quadratic Equations',
+          question: `Smaller root of: x² - ${Math.abs(b)}x + ${c} = 0`,
+          answer: smaller,
+          hint: 'Factor into (x - r₁)(x - r₂) = 0 and enter the smaller root'
+        };
+      },
+
+      inequalities() {
+        const a = randInt(2, 7);
+        const xVal = randInt(1, 10);
+        const b = randInt(1, 15);
+        const c = a * xVal + b;
+        return {
+          label: 'Linear Inequalities',
+          question: `Solve: ${a}x + ${b} > ${c}`,
+          answer: `x > ${xVal}`,
+          hint: 'Format: x > n (for example: x > 3)'
+        };
+      },
+
+      systems() {
+        const x = randInt(1, 9);
+        const y = randInt(1, 9);
+        return {
+          label: 'Systems of Equations',
+          question: `If x + y = ${x + y} and x - y = ${x - y}, find x`,
+          answer: x,
+          hint: 'Add the two equations together to solve for x'
+        };
+      },
+
+      polynomials() {
+        const a = randInt(1, 6);
+        const b = randInt(1, 6);
+        return {
+          label: 'Polynomial Expansion',
+          question: `Expand: (x + ${a})(x + ${b})`,
+          answer: `x^2 + ${a + b}x + ${a * b}`,
+          hint: 'Format: x^2 + bx + c'
+        };
+      },
+
+      geometry() {
+        const w = randInt(3, 15);
+        const h = randInt(3, 15);
+        if (Math.random() > 0.5) {
+          return {
+            label: 'Geometry (Area)',
+            question: `Rectangle area (width = ${w}, height = ${h})`,
+            answer: w * h,
+            hint: 'Area = width × height'
+          };
+        } else {
+          return {
+            label: 'Geometry (Perimeter)',
+            question: `Rectangle perimeter (width = ${w}, height = ${h})`,
+            answer: 2 * (w + h),
+            hint: 'Perimeter = 2 × (width + height)'
+          };
+        }
+      },
+
+      pythagorean() {
+        const triples = [
+          [3, 4, 5],
+          [5, 12, 13],
+          [8, 15, 17],
+          [7, 24, 25]
+        ];
+        const [a, b, c] = triples[randInt(0, triples.length - 1)];
+        const scale = randInt(1, 3);
+        return {
+          label: 'Pythagorean Theorem',
+          question: `Right triangle legs: ${a * scale} and ${b * scale}. Hypotenuse = ?`,
+          answer: c * scale,
+          hint: 'Use a² + b² = c²'
+        };
+      },
+
+      trigonometry() {
+        const items = [
+          { q: 'sin(30°)', a: '0.5' },
+          { q: 'cos(60°)', a: '0.5' },
+          { q: 'tan(45°)', a: '1' },
+          { q: 'sin(90°)', a: '1' },
+          { q: 'cos(0°)', a: '1' },
+          { q: 'sin(0°)', a: '0' },
+          { q: 'cos(90°)', a: '0' }
+        ];
+        const pick = items[randInt(0, items.length - 1)];
+        return {
+          label: 'Trigonometry',
+          question: `Evaluate: ${pick.q}`,
+          answer: pick.a,
+          hint: 'Enter decimal value (e.g., 0.5 or 1)'
+        };
+      }
+    };
+
+    // --- App State & Storage ---
+    const QUESTION_TIME_LIMIT = 30;
+    let currentUser = null;
+    let currentProblem = null;
+    let streak = 0;
+    let questionTimer = null;
+    let nextQuestionTimeout = null;
+    let timeLeft = QUESTION_TIME_LIMIT;
+    let isTransitioning = false;
+
+    const getUsers = () => JSON.parse(localStorage.getItem('mathAppUsers') || '{}');
+    const saveUsers = (users) => localStorage.setItem('mathAppUsers', JSON.stringify(users));
+
+    // DOM Elements
+    const loginView = document.getElementById('loginView');
+    const registerView = document.getElementById('registerView');
+    const appView = document.getElementById('appView');
+    const loginError = document.getElementById('loginError');
+    const registerError = document.getElementById('registerError');
+    const welcomeText = document.getElementById('welcomeText');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const streakDisplay = document.getElementById('streakDisplay');
+    const timerBadge = document.getElementById('timerBadge');
+    const timerFill = document.getElementById('timerFill');
+    const topicSelect = document.getElementById('topicSelect');
+    const problemCategory = document.getElementById('problemCategory');
+    const questionText = document.getElementById('questionText');
+    const formatHint = document.getElementById('formatHint');
+    const answerInput = document.getElementById('answerInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const skipBtn = document.getElementById('skipBtn');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const leaderboardList = document.getElementById('leaderboardList');
+
+    // View Switching
+    document.getElementById('showRegister').addEventListener('click', () => {
+      loginError.classList.add('hidden');
+      loginView.classList.add('hidden');
+      registerView.classList.remove('hidden');
+    });
+
+    document.getElementById('showLogin').addEventListener('click', () => {
+      registerError.classList.add('hidden');
+      registerView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+    });
+
+    // Register Handler
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('regUsername').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const users = getUsers();
+
+      if (users[username]) {
+        registerError.textContent = 'Username already exists. Please choose another.';
+        registerError.classList.remove('hidden');
+        return;
+      }
+
+      users[username] = { password, score: 0, bestStreak: 0 };
+      saveUsers(users);
+      registerError.classList.add('hidden');
+      document.getElementById('registerForm').reset();
+      startSession(username);
+    });
+
+    // Login Handler
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const users = getUsers();
+
+      if (!users[username] || users[username].password !== password) {
+        loginError.textContent = 'Invalid username or password.';
+        loginError.classList.remove('hidden');
+        return;
+      }
+
+      loginError.classList.add('hidden');
+      document.getElementById('loginForm').reset();
+      startSession(username);
+    });
+
+    // Clear Active Timers
+    function clearTimers() {
+      if (questionTimer) {
+        clearInterval(questionTimer);
+        questionTimer = null;
+      }
+      if (nextQuestionTimeout) {
+        clearTimeout(nextQuestionTimeout);
+        nextQuestionTimeout = null;
+      }
+    }
+
+    // Start Practice Session
+    function startSession(username) {
+      currentUser = username;
+      streak = 0;
+      streakDisplay.textContent = streak;
+      clearTimers();
+
+      const users = getUsers();
+      welcomeText.textContent = `Hi, ${username}!`;
+      scoreDisplay.textContent = users[username].score;
+      loginView.classList.add('hidden');
+      registerView.classList.add('hidden');
+      appView.classList.remove('hidden');
+
+      renderLeaderboard();
+      loadNewProblem();
+    }
+
+    // Leaderboard Renderer
+    function renderLeaderboard() {
+      const users = getUsers();
+      const sorted = Object.entries(users)
+        .map(([name, data]) => ({
+          name,
+          score: data.score || 0,
+          bestStreak: data.bestStreak || 0
+        }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5);
+
+      leaderboardList.innerHTML = sorted
+        .map((entry, idx) => {
+          const medal = idx === 0 ? '1st' : idx === 1 ? '2nd' : idx === 2 ? '3rd' : `#${idx + 1}`;
+          const isMe = entry.name === currentUser ? 'current-user' : '';
+          return `
+            <li class="leaderboard-item ${isMe}">
+              <span><span class="rank-label">${medal}</span> ${entry.name}</span>
+              <span>${entry.score} pts (Best Streak: ${entry.bestStreak})</span>
+            </li>
+          `;
+        })
+        .join('');
+    }
+
+    // Apply Score Penalty (-1 point, minimum 0)
+    function applyPenalty() {
+      streak = 0;
+      streakDisplay.textContent = streak;
+
+      const users = getUsers();
+      const prevScore = users[currentUser].score || 0;
+      const newScore = Math.max(0, prevScore - 1);
+      users[currentUser].score = newScore;
+      saveUsers(users);
+
+      scoreDisplay.textContent = newScore;
+      renderLeaderboard();
+    }
+
+    // Update Visual Timer UI
+    function updateTimerUI() {
+      timerBadge.textContent = `${timeLeft}s`;
+      const pct = Math.max(0, (timeLeft / QUESTION_TIME_LIMIT) * 100);
+      timerFill.style.width = `${pct}%`;
+
+      if (timeLeft <= 5) {
+        timerBadge.classList.add('urgent');
+        timerFill.classList.add('urgent');
+      } else {
+        timerBadge.classList.remove('urgent');
+        timerFill.classList.remove('urgent');
+      }
+    }
+
+    // Start 30-Second Per-Question Countdown
+    function startQuestionTimer() {
+      clearTimers();
+      timeLeft = QUESTION_TIME_LIMIT;
+      updateTimerUI();
+
+      questionTimer = setInterval(() => {
+        timeLeft -= 1;
+        updateTimerUI();
+
+        if (timeLeft <= 0) {
+          handleUnansweredTimeout();
+        }
+      }, 1000);
+    }
+
+    // Handle 30s Timeout (Unanswered Question)
+    function handleUnansweredTimeout() {
+      if (isTransitioning) return;
+      isTransitioning = true;
+      clearTimers();
+      setControlsDisabled(true);
+
+      applyPenalty();
+
+      feedbackBox.classList.remove('hidden', 'correct', 'incorrect');
+      feedbackBox.textContent = `Time's up! -1 pt (unanswered). Correct answer: ${currentProblem.answer}`;
+      feedbackBox.classList.add('incorrect');
+
+      nextQuestionTimeout = setTimeout(() => {
+        loadNewProblem();
+      }, 1500);
+    }
+
+    function setControlsDisabled(disabled) {
+      answerInput.disabled = disabled;
+      submitBtn.disabled = disabled;
+      skipBtn.disabled = disabled;
+    }
+
+    // Load Random Question & Reset 30s Timer
+    function loadNewProblem() {
+      clearTimers();
+      isTransitioning = false;
+      setControlsDisabled(false);
+
+      const mode = topicSelect.value;
+      if (mode === 'mixed') {
+        const keys = Object.keys(generators);
+        const randomKey = keys[randInt(0, keys.length - 1)];
+        currentProblem = generators[randomKey]();
+      } else {
+        currentProblem = generators[mode]();
+      }
+
+      problemCategory.textContent = currentProblem.label;
+      questionText.textContent = currentProblem.question;
+      formatHint.textContent = currentProblem.hint || '';
+      answerInput.value = '';
+      feedbackBox.classList.add('hidden');
+      answerInput.focus();
+
+      startQuestionTimer();
+    }
+
+    topicSelect.addEventListener('change', loadNewProblem);
+
+    // Skip Question (Unanswered Penalty + Auto Next)
+    skipBtn.addEventListener('click', () => {
+      if (isTransitioning) return;
+      isTransitioning = true;
+      clearTimers();
+      setControlsDisabled(true);
+
+      applyPenalty();
+
+      feedbackBox.classList.remove('hidden', 'correct', 'incorrect');
+      feedbackBox.textContent = `Skipped! -1 pt. The answer was ${currentProblem.answer}.`;
+      feedbackBox.classList.add('incorrect');
+
+      nextQuestionTimeout = setTimeout(() => {
+        loadNewProblem();
+      }, 1200);
+    });
+
+    // Smart Answer Verification
+    function isAnswerCorrect(userRaw, expectedRaw) {
+      const cleanUser = String(userRaw).trim().toLowerCase().replace(/\s+/g, '');
+      const cleanExp = String(expectedRaw).trim().toLowerCase().replace(/\s+/g, '');
+
+      if (cleanUser === cleanExp) return true;
+
+      const parseVal = (str) => {
+        if (/^-?\d+\/-?\d+$/.test(str)) {
+          const [n, d] = str.split('/').map(Number);
+          return d !== 0 ? n / d : NaN;
+        }
+        return Number(str);
+      };
+
+      const numUser = parseVal(cleanUser);
+      const numExp = parseVal(cleanExp);
+      if (!Number.isNaN(numUser) && !Number.isNaN(numExp)) {
+        return Math.abs(numUser - numExp) < 1e-6;
+      }
+
+      return false;
+    }
+
+    // Submit Answer Handler with Auto-Next & Wrong Penalty
+    document.getElementById('answerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!currentProblem || isTransitioning) return;
+
+      isTransitioning = true;
+      clearTimers();
+      setControlsDisabled(true);
+
+      const userVal = answerInput.value;
+      const correct = isAnswerCorrect(userVal, currentProblem.answer);
+
+      feedbackBox.classList.remove('hidden', 'correct', 'incorrect');
+
+      if (correct) {
+        streak += 1;
+        streakDisplay.textContent = streak;
+
+        const bonus = streak >= 3 ? Math.floor(streak / 3) : 0;
+        const pointsEarned = 1 + bonus;
+
+        const users = getUsers();
+        users[currentUser].score = (users[currentUser].score || 0) + pointsEarned;
+        users[currentUser].bestStreak = Math.max(users[currentUser].bestStreak || 0, streak);
+        saveUsers(users);
+
+        scoreDisplay.textContent = users[currentUser].score;
+        renderLeaderboard();
+
+        const bonusText = bonus > 0 ? ` (+${bonus} streak bonus!)` : '';
+        feedbackBox.textContent = `Correct! +${pointsEarned} pt${pointsEarned > 1 ? 's' : ''}${bonusText}`;
+        feedbackBox.classList.add('correct');
+
+        nextQuestionTimeout = setTimeout(() => {
+          loadNewProblem();
+        }, 1000);
+      } else {
+        applyPenalty();
+
+        feedbackBox.textContent = `Incorrect! -1 pt. The right answer is ${currentProblem.answer}.`;
+        feedbackBox.classList.add('incorrect');
+
+        nextQuestionTimeout = setTimeout(() => {
+          loadNewProblem();
+        }, 1500);
+      }
+    });
+
+    // Logout Handler
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      clearTimers();
+      currentUser = null;
+      appView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
