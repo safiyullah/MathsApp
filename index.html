@@ -427,7 +427,7 @@
           <optgroup label="Intermediate Math">
             <option value="factorials">Factorials (n!)</option>
             <option value="cuberoot">Cube Roots (∛)</option>
-            <option value="logarithms">Logarithms</option>
+            <!--<option value="logarithms">Logarithms</option>-->
             <option value="gcdlcm">GCD &amp; LCM</option>
           </optgroup>
           <!--<optgroup label="Advanced Algebra">-->
@@ -478,17 +478,37 @@
   </div>
 
   <script>
-    // --- Math Helper Utilities ---
-    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-    const gcd = (a, b) => (b === 0 ? Math.abs(a) : gcd(b, a % b));
-    const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
+//    // --- Math Helper Utilities ---
+//    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+//    const gcd = (a, b) => (b === 0 ? Math.abs(a) : gcd(b, a % b));
+//    const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
+    // --- Helper Functions (ES5) ---
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
 
-    // --- 19 Problem Generators ---
-    const generators = {
-      arithmetic() {
-        const ops = ['+', '-', '×', '÷'];
-        const op = ops[randInt(0, 3)];
-        let a, b, ans;
+    function gcd(a, b) {
+      var temp;
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b !== 0) {
+        temp = b;
+        b = a % b;
+        a = temp;
+      }
+      return a;
+    }
+
+    function lcm(a, b) {
+      return (a * b) / gcd(a, b);
+    }
+
+    // --- 19 Problem Generators (ES5) ---
+    var generators = {
+      arithmetic: function() {
+        var ops = ['+', '-', '×', '÷'];
+        var op = ops[randInt(0, 3)];
+        var a, b, ans;
         if (op === '+') {
           a = randInt(5, 50);
           b = randInt(5, 50);
@@ -508,249 +528,256 @@
         }
         return {
           label: 'Basic Arithmetic',
-          question: `${a} ${op} ${b} = ?`,
+          question: a + ' ' + op + ' ' + b + ' = ?',
           answer: ans,
           hint: 'Enter a whole number'
         };
       },
 
-      powers() {
+      powers: function() {
+        var base, exp, root;
         if (Math.random() > 0.5) {
-          const base = randInt(2, 12);
-          const exp = base <= 5 ? randInt(2, 3) : 2;
+          base = randInt(2, 12);
+          exp = base <= 5 ? randInt(2, 3) : 2;
           return {
             label: 'Powers & Roots',
-            question: `${base}^${exp} = ?`,
-            answer: base ** exp,
+              question: base + '<sup>' + exp + '</sup> = ?',
+            answer: Math.pow(base, exp),
             hint: 'Enter a whole number'
           };
         } else {
-          const root = randInt(2, 15);
+          root = randInt(2, 15);
           return {
             label: 'Powers & Roots',
-            question: `√${root * root} = ?`,
+            question: '√' + (root * root) + ' = ?',
             answer: root,
             hint: 'Enter the positive square root'
           };
         }
       },
 
-      algebra() {
-        const a = randInt(2, 9);
-        const x = randInt(1, 12);
-        const b = randInt(1, 20);
-        const c = a * x + b;
+      algebra: function() {
+        var a = randInt(2, 9);
+        var x = randInt(1, 12);
+        var b = randInt(1, 20);
+        var c = a * x + b;
         return {
           label: 'Algebra (Solve for x)',
-          question: `${a}x + ${b} = ${c}`,
+          question: a + 'x + ' + b + ' = ' + c,
           answer: x,
           hint: 'Enter the value of x'
         };
       },
 
-      percentages() {
-        const pct = [10, 15, 20, 25, 30, 40, 50, 75][randInt(0, 7)];
-        const base = randInt(2, 20) * 10;
+      percentages: function() {
+        var pctList ='';
+        var pct = pctList[randInt(0, 7)];
+        var base = randInt(2, 20) * 10;
         return {
           label: 'Percentages',
-          question: `What is ${pct}% of ${base}?`,
+          question: 'What is ' + pct + '% of ' + base + '?',
           answer: (pct / 100) * base,
           hint: 'Enter a number'
         };
       },
 
-      fractions() {
-        const den = randInt(3, 12);
-        const num1 = randInt(1, den - 1);
-        const num2 = randInt(1, den - 1);
-        const sumNum = num1 + num2;
-        const div = gcd(sumNum, den);
-        const sNum = sumNum / div;
-        const sDen = den / div;
+      fractions: function() {
+        var den = randInt(3, 12);
+        var num1 = randInt(1, den - 1);
+        var num2 = randInt(1, den - 1);
+        var sumNum = num1 + num2;
+        var div = gcd(sumNum, den);
+        var sNum = sumNum / div;
+        var sDen = den / div;
         return {
           label: 'Fractions',
-          question: `Simplify: ${num1}/${den} + ${num2}/${den}`,
-          answer: sDen === 1 ? `${sNum}` : `${sNum}/${sDen}`,
+          question: 'Simplify: ' + num1 + '/' + den + ' + ' + num2 + '/' + den,
+          answer: sDen === 1 ? String(sNum) : sNum + '/' + sDen,
           hint: 'Format: a/b (or whole number if denominator is 1)'
         };
       },
 
-      pemdas() {
-        const a = randInt(2, 12);
-        const b = randInt(2, 8);
-        const c = randInt(3, 9);
-        const d = randInt(1, c - 1);
+      pemdas: function() {
+        var a = randInt(2, 12);
+        var b = randInt(2, 8);
+        var c = randInt(3, 9);
+        var d = randInt(1, c - 1);
         return {
           label: 'Order of Operations',
-          question: `Evaluate: ${a} + ${b} × (${c} - ${d})`,
+          question: 'Evaluate: ' + a + ' + ' + b + ' × (' + c + ' - ' + d + ')',
           answer: a + b * (c - d),
           hint: 'Remember parentheses and multiplication first'
         };
       },
 
-      modulo() {
-        const divisor = randInt(3, 12);
-        const dividend = randInt(15, 100);
+      modulo: function() {
+        var divisor = randInt(3, 12);
+        var dividend = randInt(15, 100);
         return {
           label: 'Modulo (Remainder)',
-          question: `${dividend} mod ${divisor} = ?`,
+          question: dividend + ' mod ' + divisor + ' = ?',
           answer: dividend % divisor,
           hint: 'Enter the remainder after division'
         };
       },
 
-      absolute() {
-        const a = randInt(-25, -3);
-        const b = randInt(1, 18);
+      absolute: function() {
+        var a = randInt(-25, -3);
+        var b = randInt(1, 18);
         return {
           label: 'Absolute Value',
-          question: `|${a} + ${b}| = ?`,
+          question: '|' + a + ' + ' + b + '| = ?',
           answer: Math.abs(a + b),
           hint: 'Distance from zero (always non-negative)'
         };
       },
 
-      factorials() {
-        const n = randInt(3, 7);
-        let fact = 1;
-        for (let i = 2; i <= n; i++) fact *= i;
+      factorials: function() {
+        var n = randInt(3, 7);
+        var fact = 1;
+        var i;
+        for (i = 2; i <= n; i++) {
+          fact *= i;
+        }
         return {
           label: 'Factorials',
-          question: `${n}! = ?`,
+          question: n + '! = ?',
           answer: fact,
-          hint: `Multiply all whole numbers from 1 to ${n}`
+          hint: 'Multiply all whole numbers from 1 to ' + n
         };
       },
 
-      cuberoot() {
-        const root = randInt(2, 10);
+      cuberoot: function() {
+        var root = randInt(2, 10);
         return {
           label: 'Cube Roots',
-          question: `∛${root ** 3} = ?`,
+          question: '∛' + Math.pow(root, 3) + ' = ?',
           answer: root,
           hint: 'Enter a whole number'
         };
       },
 
-      logarithms() {
-        const base = [2, 3, 5, 10][randInt(0, 3)];
-        const exp = randInt(1, 4);
-        return {
-          label: 'Logarithms',
-          question: `log_${base}(${base ** exp}) = ?`,
-          answer: exp,
-          hint: `What power of ${base} gives ${base ** exp}?`
-        };
-      },
+//      logarithms: function() {
+//        var bases =;
+//        var base = bases[randInt(0, 3)];
+//        var exp = randInt(1, 4);
+//        var powerVal = Math.pow(base, exp);
+//        return {
+//          label: 'Logarithms',
+//          question: 'log_' + base + '(' + powerVal + ') = ?',
+//          answer: exp,
+//          hint: 'What power of ' + base + ' gives ' + powerVal + '?'
+//        };
+//      },
 
-      gcdlcm() {
-        const a = randInt(4, 24);
-        const b = randInt(4, 24);
+      gcdlcm: function() {
+        var a = randInt(4, 24);
+        var b = randInt(4, 24);
         if (Math.random() > 0.5) {
           return {
             label: 'Least Common Multiple',
-            question: `LCM(${a}, ${b}) = ?`,
+            question: 'LCM(' + a + ', ' + b + ') = ?',
             answer: lcm(a, b),
             hint: 'Smallest positive multiple shared by both numbers'
           };
         } else {
           return {
             label: 'Greatest Common Divisor',
-            question: `GCD(${a}, ${b}) = ?`,
+            question: 'GCD(' + a + ', ' + b + ') = ?',
             answer: gcd(a, b),
             hint: 'Largest factor shared by both numbers'
           };
         }
       },
 
-      quadratics() {
-        const r1 = randInt(1, 8);
-        const r2 = randInt(1, 8);
-        const b = -(r1 + r2);
-        const c = r1 * r2;
-        const smaller = Math.min(r1, r2);
+      quadratics: function() {
+        var r1 = randInt(1, 8);
+        var r2 = randInt(1, 8);
+        var b = -(r1 + r2);
+        var c = r1 * r2;
+        var smaller = Math.min(r1, r2);
         return {
           label: 'Quadratic Equations',
-          question: `Smaller root of: x² - ${Math.abs(b)}x + ${c} = 0`,
+          question: 'Smaller root of: x² - ' + Math.abs(b) + 'x + ' + c + ' = 0',
           answer: smaller,
           hint: 'Factor into (x - r₁)(x - r₂) = 0 and enter the smaller root'
         };
       },
 
-      inequalities() {
-        const a = randInt(2, 7);
-        const xVal = randInt(1, 10);
-        const b = randInt(1, 15);
-        const c = a * xVal + b;
+      inequalities: function() {
+        var a = randInt(2, 7);
+        var xVal = randInt(1, 10);
+        var b = randInt(1, 15);
+        var c = a * xVal + b;
         return {
           label: 'Linear Inequalities',
-          question: `Solve: ${a}x + ${b} > ${c}`,
-          answer: `x > ${xVal}`,
+          question: 'Solve: ' + a + 'x + ' + b + ' > ' + c,
+          answer: 'x > ' + xVal,
           hint: 'Format: x > n (for example: x > 3)'
         };
       },
 
-      systems() {
-        const x = randInt(1, 9);
-        const y = randInt(1, 9);
+      systems: function() {
+        var x = randInt(1, 9);
+        var y = randInt(1, 9);
         return {
           label: 'Systems of Equations',
-          question: `If x + y = ${x + y} and x - y = ${x - y}, find x`,
+          question: 'If x + y = ' + (x + y) + ' and x - y = ' + (x - y) + ', find x',
           answer: x,
           hint: 'Add the two equations together to solve for x'
         };
       },
 
-      polynomials() {
-        const a = randInt(1, 6);
-        const b = randInt(1, 6);
+      polynomials: function() {
+        var a = randInt(1, 6);
+        var b = randInt(1, 6);
         return {
           label: 'Polynomial Expansion',
-          question: `Expand: (x + ${a})(x + ${b})`,
-          answer: `x^2 + ${a + b}x + ${a * b}`,
+          question: 'Expand: (x + ' + a + ')(x + ' + b + ')',
+          answer: 'x^2 + ' + (a + b) + 'x + ' + (a * b),
           hint: 'Format: x^2 + bx + c'
         };
       },
 
-      geometry() {
-        const w = randInt(3, 15);
-        const h = randInt(3, 15);
+      geometry: function() {
+        var w = randInt(3, 15);
+        var h = randInt(3, 15);
         if (Math.random() > 0.5) {
           return {
             label: 'Geometry (Area)',
-            question: `Rectangle area (width = ${w}, height = ${h})`,
+            question: 'Rectangle area (width = ' + w + ', height = ' + h + ')',
             answer: w * h,
             hint: 'Area = width × height'
           };
         } else {
           return {
             label: 'Geometry (Perimeter)',
-            question: `Rectangle perimeter (width = ${w}, height = ${h})`,
+            question: 'Rectangle perimeter (width = ' + w + ', height = ' + h + ')',
             answer: 2 * (w + h),
             hint: 'Perimeter = 2 × (width + height)'
           };
         }
       },
 
-      pythagorean() {
-        const triples = [
-          [3, 4, 5],
-          [5, 12, 13],
-          [8, 15, 17],
+      pythagorean: function() {
+        var triples = [
           [7, 24, 25]
         ];
-        const [a, b, c] = triples[randInt(0, triples.length - 1)];
-        const scale = randInt(1, 3);
+        var chosen = triples[randInt(0, triples.length - 1)];
+        var a = chosen[0];
+        var b = chosen[1];
+        var c = chosen[2];
+        var scale = randInt(1, 3);
         return {
           label: 'Pythagorean Theorem',
-          question: `Right triangle legs: ${a * scale} and ${b * scale}. Hypotenuse = ?`,
+          question: 'Right triangle legs: ' + (a * scale) + ' and ' + (b * scale) + '. Hypotenuse = ?',
           answer: c * scale,
           hint: 'Use a² + b² = c²'
         };
       },
 
-      trigonometry() {
-        const items = [
+      trigonometry: function() {
+        var items = [
           { q: 'sin(30°)', a: '0.5' },
           { q: 'cos(60°)', a: '0.5' },
           { q: 'tan(45°)', a: '1' },
@@ -759,15 +786,302 @@
           { q: 'sin(0°)', a: '0' },
           { q: 'cos(90°)', a: '0' }
         ];
-        const pick = items[randInt(0, items.length - 1)];
+        var pick = items[randInt(0, items.length - 1)];
         return {
           label: 'Trigonometry',
-          question: `Evaluate: ${pick.q}`,
+          question: 'Evaluate: ' + pick.q,
           answer: pick.a,
           hint: 'Enter decimal value (e.g., 0.5 or 1)'
         };
       }
     };
+
+
+    //    // --- 19 Problem Generators ---
+//    const generators = {
+//      arithmetic() {
+//        const ops = ['+', '-', '×', '÷'];
+//        const op = ops[randInt(0, 3)];
+//        let a, b, ans;
+//        if (op === '+') {
+//          a = randInt(5, 50);
+//          b = randInt(5, 50);
+//          ans = a + b;
+//        } else if (op === '-') {
+//          a = randInt(15, 60);
+//          b = randInt(1, a);
+//          ans = a - b;
+//        } else if (op === '×') {
+//          a = randInt(2, 15);
+//          b = randInt(2, 12);
+//          ans = a * b;
+//        } else {
+//          b = randInt(2, 12);
+//          ans = randInt(2, 15);
+//          a = b * ans;
+//        }
+//        return {
+//          label: 'Basic Arithmetic',
+//          question: `${a} ${op} ${b} = ?`,
+//          answer: ans,
+//          hint: 'Enter a whole number'
+//        };
+//      },
+//
+//      powers() {
+//        if (Math.random() > 0.5) {
+//          const base = randInt(2, 12);
+//          const exp = base <= 5 ? randInt(2, 3) : 2;
+//          return {
+//            label: 'Powers & Roots',
+//            question: `${base}^${exp} = ?`,
+//            answer: base ** exp,
+//            hint: 'Enter a whole number'
+//          };
+//        } else {
+//          const root = randInt(2, 15);
+//          return {
+//            label: 'Powers & Roots',
+//            question: `√${root * root} = ?`,
+//            answer: root,
+//            hint: 'Enter the positive square root'
+//          };
+//        }
+//      },
+//
+//      algebra() {
+//        const a = randInt(2, 9);
+//        const x = randInt(1, 12);
+//        const b = randInt(1, 20);
+//        const c = a * x + b;
+//        return {
+//          label: 'Algebra (Solve for x)',
+//          question: `${a}x + ${b} = ${c}`,
+//          answer: x,
+//          hint: 'Enter the value of x'
+//        };
+//      },
+//
+//      percentages() {
+//        const pct = [10, 15, 20, 25, 30, 40, 50, 75][randInt(0, 7)];
+//        const base = randInt(2, 20) * 10;
+//        return {
+//          label: 'Percentages',
+//          question: `What is ${pct}% of ${base}?`,
+//          answer: (pct / 100) * base,
+//          hint: 'Enter a number'
+//        };
+//      },
+//
+//      fractions() {
+//        const den = randInt(3, 12);
+//        const num1 = randInt(1, den - 1);
+//        const num2 = randInt(1, den - 1);
+//        const sumNum = num1 + num2;
+//        const div = gcd(sumNum, den);
+//        const sNum = sumNum / div;
+//        const sDen = den / div;
+//        return {
+//          label: 'Fractions',
+//          question: `Simplify: ${num1}/${den} + ${num2}/${den}`,
+//          answer: sDen === 1 ? `${sNum}` : `${sNum}/${sDen}`,
+//          hint: 'Format: a/b (or whole number if denominator is 1)'
+//        };
+//      },
+//
+//      pemdas() {
+//        const a = randInt(2, 12);
+//        const b = randInt(2, 8);
+//        const c = randInt(3, 9);
+//        const d = randInt(1, c - 1);
+//        return {
+//          label: 'Order of Operations',
+//          question: `Evaluate: ${a} + ${b} × (${c} - ${d})`,
+//          answer: a + b * (c - d),
+//          hint: 'Remember parentheses and multiplication first'
+//        };
+//      },
+//
+//      modulo() {
+//        const divisor = randInt(3, 12);
+//        const dividend = randInt(15, 100);
+//        return {
+//          label: 'Modulo (Remainder)',
+//          question: `${dividend} mod ${divisor} = ?`,
+//          answer: dividend % divisor,
+//          hint: 'Enter the remainder after division'
+//        };
+//      },
+//
+//      absolute() {
+//        const a = randInt(-25, -3);
+//        const b = randInt(1, 18);
+//        return {
+//          label: 'Absolute Value',
+//          question: `|${a} + ${b}| = ?`,
+//          answer: Math.abs(a + b),
+//          hint: 'Distance from zero (always non-negative)'
+//        };
+//      },
+//
+//      factorials() {
+//        const n = randInt(3, 7);
+//        let fact = 1;
+//        for (let i = 2; i <= n; i++) fact *= i;
+//        return {
+//          label: 'Factorials',
+//          question: `${n}! = ?`,
+//          answer: fact,
+//          hint: `Multiply all whole numbers from 1 to ${n}`
+//        };
+//      },
+//
+//      cuberoot() {
+//        const root = randInt(2, 10);
+//        return {
+//          label: 'Cube Roots',
+//          question: `∛${root ** 3} = ?`,
+//          answer: root,
+//          hint: 'Enter a whole number'
+//        };
+//      },
+//
+//      logarithms() {
+//        const base = [2, 3, 5, 10][randInt(0, 3)];
+//        const exp = randInt(1, 4);
+//        return {
+//          label: 'Logarithms',
+//          question: `log_${base}(${base ** exp}) = ?`,
+//          answer: exp,
+//          hint: `What power of ${base} gives ${base ** exp}?`
+//        };
+//      },
+//
+//      gcdlcm() {
+//        const a = randInt(4, 24);
+//        const b = randInt(4, 24);
+//        if (Math.random() > 0.5) {
+//          return {
+//            label: 'Least Common Multiple',
+//            question: `LCM(${a}, ${b}) = ?`,
+//            answer: lcm(a, b),
+//            hint: 'Smallest positive multiple shared by both numbers'
+//          };
+//        } else {
+//          return {
+//            label: 'Greatest Common Divisor',
+//            question: `GCD(${a}, ${b}) = ?`,
+//            answer: gcd(a, b),
+//            hint: 'Largest factor shared by both numbers'
+//          };
+//        }
+//      },
+//
+//      quadratics() {
+//        const r1 = randInt(1, 8);
+//        const r2 = randInt(1, 8);
+//        const b = -(r1 + r2);
+//        const c = r1 * r2;
+//        const smaller = Math.min(r1, r2);
+//        return {
+//          label: 'Quadratic Equations',
+//          question: `Smaller root of: x² - ${Math.abs(b)}x + ${c} = 0`,
+//          answer: smaller,
+//          hint: 'Factor into (x - r₁)(x - r₂) = 0 and enter the smaller root'
+//        };
+//      },
+//
+//      inequalities() {
+//        const a = randInt(2, 7);
+//        const xVal = randInt(1, 10);
+//        const b = randInt(1, 15);
+//        const c = a * xVal + b;
+//        return {
+//          label: 'Linear Inequalities',
+//          question: `Solve: ${a}x + ${b} > ${c}`,
+//          answer: `x > ${xVal}`,
+//          hint: 'Format: x > n (for example: x > 3)'
+//        };
+//      },
+//
+//      systems() {
+//        const x = randInt(1, 9);
+//        const y = randInt(1, 9);
+//        return {
+//          label: 'Systems of Equations',
+//          question: `If x + y = ${x + y} and x - y = ${x - y}, find x`,
+//          answer: x,
+//          hint: 'Add the two equations together to solve for x'
+//        };
+//      },
+//
+//      polynomials() {
+//        const a = randInt(1, 6);
+//        const b = randInt(1, 6);
+//        return {
+//          label: 'Polynomial Expansion',
+//          question: `Expand: (x + ${a})(x + ${b})`,
+//          answer: `x^2 + ${a + b}x + ${a * b}`,
+//          hint: 'Format: x^2 + bx + c'
+//        };
+//      },
+//
+//      geometry() {
+//        const w = randInt(3, 15);
+//        const h = randInt(3, 15);
+//        if (Math.random() > 0.5) {
+//          return {
+//            label: 'Geometry (Area)',
+//            question: `Rectangle area (width = ${w}, height = ${h})`,
+//            answer: w * h,
+//            hint: 'Area = width × height'
+//          };
+//        } else {
+//          return {
+//            label: 'Geometry (Perimeter)',
+//            question: `Rectangle perimeter (width = ${w}, height = ${h})`,
+//            answer: 2 * (w + h),
+//            hint: 'Perimeter = 2 × (width + height)'
+//          };
+//        }
+//      },
+//
+//      pythagorean() {
+//        const triples = [
+//          [3, 4, 5],
+//          [5, 12, 13],
+//          [8, 15, 17],
+//          [7, 24, 25]
+//        ];
+//        const [a, b, c] = triples[randInt(0, triples.length - 1)];
+//        const scale = randInt(1, 3);
+//        return {
+//          label: 'Pythagorean Theorem',
+//          question: `Right triangle legs: ${a * scale} and ${b * scale}. Hypotenuse = ?`,
+//          answer: c * scale,
+//          hint: 'Use a² + b² = c²'
+//        };
+//      },
+//
+//      trigonometry() {
+//        const items = [
+//          { q: 'sin(30°)', a: '0.5' },
+//          { q: 'cos(60°)', a: '0.5' },
+//          { q: 'tan(45°)', a: '1' },
+//          { q: 'sin(90°)', a: '1' },
+//          { q: 'cos(0°)', a: '1' },
+//          { q: 'sin(0°)', a: '0' },
+//          { q: 'cos(90°)', a: '0' }
+//        ];
+//        const pick = items[randInt(0, items.length - 1)];
+//        return {
+//          label: 'Trigonometry',
+//          question: `Evaluate: ${pick.q}`,
+//          answer: pick.a,
+//          hint: 'Enter decimal value (e.g., 0.5 or 1)'
+//        };
+//      }
+//    };
 
     // --- App State & Storage ---
     const QUESTION_TIME_LIMIT = 30;
@@ -996,7 +1310,7 @@
       }
 
       problemCategory.textContent = currentProblem.label;
-      questionText.textContent = currentProblem.question;
+      questionText.innerHTML  = currentProblem.question;
       formatHint.textContent = currentProblem.hint || '';
       answerInput.value = '';
       feedbackBox.classList.add('hidden');
